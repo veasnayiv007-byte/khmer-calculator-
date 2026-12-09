@@ -5,49 +5,59 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khmer Calculator</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   padding: 25px 15px;
   background: #eef2f7;
   font-family: Arial, sans-serif;
 }
+
 .calculator {
-  max-width: 380px;
+  max-width: 420px;
   margin: 30px auto;
   padding: 25px;
   background: white;
   border-radius: 25px;
   box-shadow: 0 5px 20px #0002;
 }
+
 h2 {
   text-align: center;
   color: #173f79;
+  margin-bottom: 25px;
 }
+
 .display {
   background: #eaf0fa;
-  padding: 20px;
+  padding: 25px 20px;
   border-radius: 20px;
   text-align: right;
   font-size: 32px;
-  min-height: 100px;
+  min-height: 110px;
   overflow-wrap: anywhere;
-  margin-bottom: 15px;
+  margin-bottom: 18px;
 }
+
 .buttons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
+
 button {
-  padding: 18px 5px;
-  font-size: 23px;
+  padding: 22px 5px;
+  font-size: 25px;
   border: none;
-  border-radius: 15px;
+  border-radius: 16px;
   background: #2455a4;
   color: white;
+  cursor: pointer;
 }
+
 .operator { background: #ed9b27; }
 .clear { background: #d63838; }
 .equal { background: #16834c; }
@@ -55,35 +65,67 @@ button {
 
 #divisionInfo {
   display: none;
-  margin-top: 18px;
-  padding: 15px;
-  background: #f1f5fc;
-  border-radius: 15px;
+  margin-top: 22px;
+  padding: 20px 14px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 20px;
 }
+
 .infoTitle {
+  font-size: 20px;
+  margin-bottom: 18px;
+  color: #222;
+}
+
+.formula {
   text-align: center;
-  color: #173f79;
+  font-size: 32px;
+  color: #111;
+  padding: 12px 0 25px;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  border-top: 1px solid #eee;
+  padding-top: 22px;
+  gap: 5px;
+}
+
+.infoValue {
+  font-size: 30px;
   font-weight: bold;
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
-.infoRow {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px;
-  border-bottom: 1px solid #ddd;
+
+.dividend { color: #3566aa; }
+.divisor { color: #dc9634; }
+.quotient { color: #398653; }
+
+.infoLabel {
   font-size: 17px;
+  margin-bottom: 5px;
 }
-.value { color: #16834c; font-weight: bold; }
+
+.english {
+  font-size: 13px;
+  color: #777;
+}
 </style>
 </head>
 
 <body>
+
 <div class="calculator">
+
 <h2>ម៉ាស៊ីនគិតលេខខ្មែរ</h2>
 
 <div class="display" id="display">០</div>
 
 <div class="buttons">
+
 <button class="clear" onclick="clearDisplay()">C</button>
 <button class="operator" onclick="deleteLast()">⌫</button>
 <button class="operator" onclick="add('/')">÷</button>
@@ -106,21 +148,39 @@ button {
 
 <button class="zero" onclick="add('0')">០</button>
 <button onclick="add('.')">.</button>
+
 </div>
 
 <div id="divisionInfo">
-<div class="infoTitle">ព័ត៌មានប្រមាណវិធីចែក</div>
-<div class="infoRow">
-<span>តំណាងចែក</span>
-<span class="value" id="dividend">-</span>
+
+<div class="infoTitle">
+ប្រមាណវិធីចែក
 </div>
-<div class="infoRow">
-<span>តួចែក</span>
-<span class="value" id="divisor">-</span>
+
+<div class="formula" id="formula">
+១២ ÷ ៣ = ៤
 </div>
-<div class="infoRow">
-<span>ផលចែក</span>
-<span class="value" id="quotient">-</span>
+
+<div class="infoGrid">
+
+<div>
+<div class="infoValue dividend" id="dividend">១២</div>
+<div class="infoLabel">តំណាងចែក</div>
+<div class="english">Dividend</div>
+</div>
+
+<div>
+<div class="infoValue divisor" id="divisor">៣</div>
+<div class="infoLabel">តួចែក</div>
+<div class="english">Divisor</div>
+</div>
+
+<div>
+<div class="infoValue quotient" id="quotient">៤</div>
+<div class="infoLabel">ផលចែក</div>
+<div class="english">Quotient</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -135,15 +195,16 @@ function khmerNumber(value) {
 
 function show() {
   document.getElementById('display').textContent =
-    expression.replace(/[0-9]/g,
-    d => '០១២៣៤៥៦៧៨៩'[Number(d)]) || '០';
+    khmerNumber(expression) || '០';
+}
 
-  document.getElementById('divisionInfo').style.display =
-    expression.includes('/') ? 'block' : 'none';
+function hideInfo() {
+  document.getElementById('divisionInfo').style.display = 'none';
 }
 
 function add(value) {
   if (expression.length < 40) {
+    hideInfo();
     expression += value;
     show();
   }
@@ -151,19 +212,14 @@ function add(value) {
 
 function clearDisplay() {
   expression = '';
+  hideInfo();
   show();
-  resetInfo();
 }
 
 function deleteLast() {
+  hideInfo();
   expression = expression.slice(0, -1);
   show();
-}
-
-function resetInfo() {
-  document.getElementById('dividend').textContent = '-';
-  document.getElementById('divisor').textContent = '-';
-  document.getElementById('quotient').textContent = '-';
 }
 
 function calculate() {
@@ -171,12 +227,14 @@ function calculate() {
     if (!expression ||
         !/^[0-9+\-*/.() ]+$/.test(expression)) return;
 
-    let divisions = [...expression.matchAll(
+    let original = expression;
+
+    let divisions = [...original.matchAll(
       /(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)/g
     )];
 
     let result = Function(
-      '"use strict"; return (' + expression + ')'
+      '"use strict"; return (' + original + ')'
     )();
 
     if (!Number.isFinite(result)) {
@@ -185,31 +243,44 @@ function calculate() {
 
     if (divisions.length > 0) {
       let last = divisions[divisions.length - 1];
+
       let a = Number(last[1]);
       let b = Number(last[2]);
+      let q = a / b;
+
+      if (b === 0) throw new Error('Invalid');
+
+      document.getElementById('formula').textContent =
+        khmerNumber(a) + ' ÷ ' +
+        khmerNumber(b) + ' = ' + khmerNumber(q);
+
+      document.getElementById('dividend').textContent =
+        khmerNumber(a);
+
+      document.getElementById('divisor').textContent =
+        khmerNumber(b);
+
+      document.getElementById('quotient').textContent =
+        khmerNumber(q);
 
       document.getElementById('divisionInfo').style.display =
         'block';
-      document.getElementById('dividend').textContent =
-        khmerNumber(a);
-      document.getElementById('divisor').textContent =
-        khmerNumber(b);
-      document.getElementById('quotient').textContent =
-        khmerNumber(a / b);
+    } else {
+      hideInfo();
     }
 
-    expression = String(
-      Number(result.toPrecision(12))
-    );
-
+    expression = String(Number(result.toPrecision(12)));
     show();
 
   } catch (error) {
-    document.getElementById('display').textContent =
-      'កំហុស';
+    document.getElementById('display').textContent = 'កំហុស';
     expression = '';
+    hideInfo();
   }
 }
+
+show();
 </script>
+
 </body>
 </html>
