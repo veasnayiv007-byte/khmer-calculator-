@@ -66,7 +66,7 @@ button {
 #divisionInfo {
   display: none;
   margin-top: 22px;
-  padding: 20px 14px;
+  padding: 20px 12px;
   background: white;
   border: 1px solid #ddd;
   border-radius: 20px;
@@ -80,14 +80,15 @@ button {
 
 .formula {
   text-align: center;
-  font-size: 32px;
+  font-size: 25px;
   color: #111;
   padding: 12px 0 25px;
+  overflow-wrap: anywhere;
 }
 
 .infoGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   text-align: center;
   border-top: 1px solid #eee;
   padding-top: 22px;
@@ -95,23 +96,31 @@ button {
 }
 
 .infoValue {
-  font-size: 30px;
+  font-size: 25px;
   font-weight: bold;
-  margin-bottom: 18px;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
 }
 
 .dividend { color: #3566aa; }
 .divisor { color: #dc9634; }
 .quotient { color: #398653; }
+.remainder { color: #d63838; }
 
 .infoLabel {
-  font-size: 17px;
+  font-size: 14px;
   margin-bottom: 5px;
 }
 
 .english {
-  font-size: 13px;
+  font-size: 11px;
   color: #777;
+}
+
+@media (max-width: 350px) {
+  .calculator { padding: 15px; }
+  .infoValue { font-size: 20px; }
+  .infoLabel { font-size: 12px; }
 }
 </style>
 </head>
@@ -157,40 +166,51 @@ button {
 ប្រមាណវិធីចែក
 </div>
 
-<div class="formula" id="formula">
-១២ ÷ ៣ = ៤
-</div>
+<div class="formula" id="formula"></div>
 
 <div class="infoGrid">
 
 <div>
-<div class="infoValue dividend" id="dividend">១២</div>
+<div class="infoValue dividend" id="dividend">០</div>
 <div class="infoLabel">តំណាងចែក</div>
 <div class="english">Dividend</div>
 </div>
 
 <div>
-<div class="infoValue divisor" id="divisor">៣</div>
+<div class="infoValue divisor" id="divisor">០</div>
 <div class="infoLabel">តួចែក</div>
 <div class="english">Divisor</div>
 </div>
 
 <div>
-<div class="infoValue quotient" id="quotient">៤</div>
+<div class="infoValue quotient" id="quotient">០</div>
 <div class="infoLabel">ផលចែក</div>
 <div class="english">Quotient</div>
 </div>
 
+<div>
+<div class="infoValue remainder" id="remainder">០</div>
+<div class="infoLabel">សំណល់</div>
+<div class="english">Remainder</div>
 </div>
+
 </div>
 </div>
 
+</div>
+
 <script>
+
 let expression = '';
+let justCalculated = false;
 
 function khmerNumber(value) {
   return String(value).replace(/[0-9]/g,
     d => '០១២៣៤៥៦៧៨៩'[Number(d)]);
+}
+
+function cleanNumber(value) {
+  return Number(value.toPrecision(12));
 }
 
 function show() {
@@ -199,10 +219,18 @@ function show() {
 }
 
 function hideInfo() {
-  document.getElementById('divisionInfo').style.display = 'none';
+  document.getElementById('divisionInfo').style.display =
+    'none';
 }
 
 function add(value) {
+
+  if (justCalculated && /[0-9.]/.test(value)) {
+    expression = '';
+  }
+
+  justCalculated = false;
+
   if (expression.length < 40) {
     hideInfo();
     expression += value;
@@ -212,47 +240,74 @@ function add(value) {
 
 function clearDisplay() {
   expression = '';
+  justCalculated = false;
   hideInfo();
   show();
 }
 
 function deleteLast() {
-  hideInfo();
   expression = expression.slice(0, -1);
+  justCalculated = false;
+  hideInfo();
   show();
 }
 
 function calculate() {
+
   try {
+
     if (!expression ||
-        !/^[0-9+\-*/.() ]+$/.test(expression)) return;
+        !/^[0-9+\-*/.() ]+$/.test(expression)) {
+      return;
+    }
 
     let original = expression;
 
+    // ស្វែងរកប្រមាណវិធីចែកទាំងអស់
     let divisions = [...original.matchAll(
       /(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)/g
     )];
 
+    // ពិនិត្យការចែកនឹងសូន្យ
+    for (let item of divisions) {
+      if (Number(item[2]) === 0) {
+        throw new Error('Cannot divide by zero');
+      }
+    }
+
+    // គណនាលទ្ធផលសរុប
     let result = Function(
       '"use strict"; return (' + original + ')'
     )();
 
     if (!Number.isFinite(result)) {
-      throw new Error('Invalid');
+      throw new Error('Invalid calculation');
     }
 
+    // បង្ហាញព័ត៌មានប្រមាណវិធីចែក
     if (divisions.length > 0) {
+
+      // យកប្រមាណវិធីចែកចុងក្រោយ
       let last = divisions[divisions.length - 1];
 
       let a = Number(last[1]);
       let b = Number(last[2]);
-      let q = a / b;
 
-      if (b === 0) throw new Error('Invalid');
+      // គណនាផលចែក និងសំណល់
+      let q = Math.trunc(a / b);
+      let r = cleanNumber(a - q * b);
+
+      // បើមានលេខទសភាគ បង្ហាញផលចែកពិត
+      if (!Number.isInteger(a) || !Number.isInteger(b)) {
+        q = cleanNumber(a / b);
+        r = 0;
+      }
 
       document.getElementById('formula').textContent =
         khmerNumber(a) + ' ÷ ' +
-        khmerNumber(b) + ' = ' + khmerNumber(q);
+        khmerNumber(b) + ' = ' +
+        khmerNumber(q) + ' សំណល់ ' +
+        khmerNumber(r);
 
       document.getElementById('dividend').textContent =
         khmerNumber(a);
@@ -263,23 +318,36 @@ function calculate() {
       document.getElementById('quotient').textContent =
         khmerNumber(q);
 
+      document.getElementById('remainder').textContent =
+        khmerNumber(r);
+
       document.getElementById('divisionInfo').style.display =
         'block';
+
     } else {
+
       hideInfo();
+
     }
 
-    expression = String(Number(result.toPrecision(12)));
+    expression = String(cleanNumber(result));
+    justCalculated = true;
     show();
 
   } catch (error) {
-    document.getElementById('display').textContent = 'កំហុស';
+
+    document.getElementById('display').textContent =
+      'កំហុស';
+
     expression = '';
+    justCalculated = false;
     hideInfo();
+
   }
 }
 
 show();
+
 </script>
 
 </body>
