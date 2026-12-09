@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khmer Calculator</title>
+</head>
+<body>
+
+<h1>ម៉ាស៊ីនគិតលេខ</h1>
+
+<input id="a" type="number" placeholder="លេខទី១">
+<input id="b" type="number" placeholder="លេខទី២">
+
+<br><br>
+
+<button onclick="add()">បូក</button>
+
+<h2 id="result"></h2>
+
+<script>
+function add() {
+    let a = Number(document.getElementById("a").value);
+    let b = Number(document.getElementById("b").value);
+    document.getElementById("result").innerHTML = "លទ្ធផល = " + (a + b);
+}
+</script>
+
+</body>
+</html>
