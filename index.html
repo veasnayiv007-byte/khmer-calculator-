@@ -9,7 +9,14 @@
 <style>
 * { box-sizing: border-box; }
 
-body {.profile {
+body {
+  margin: 0;
+  padding: 25px 15px;
+  background: #eef2f7;
+  font-family: Arial, sans-serif;
+}
+
+.profile {
   text-align: center;
   margin-bottom: 15px;
 }
@@ -20,16 +27,12 @@ body {.profile {
   object-fit: cover;
   border-radius: 50%;
   border: 4px solid gold;
-}
-  margin: 0;
-  padding: 25px 15px;
-  background: #eef2f7;
-  font-family: Arial, sans-serif;
+  box-shadow: 0 4px 12px #0003;
 }
 
 .calculator {
   max-width: 420px;
-  margin: 30px auto;
+  margin: 20px auto;
   padding: 25px;
   background: white;
   border-radius: 25px;
@@ -138,6 +141,11 @@ button {
 
 <body>
 
+<!-- រូបថតផ្ទាល់ខ្លួន -->
+<div class="profile">
+  <img src="IMG_0184.jpeg" alt="រូបថតរបស់ខ្ញុំ">
+</div>
+
 <div class="calculator">
 
 <h2>ម៉ាស៊ីនគិតលេខខ្មែរ</h2>
@@ -211,7 +219,6 @@ button {
 </div>
 
 <script>
-
 let expression = '';
 let justCalculated = false;
 
@@ -230,12 +237,10 @@ function show() {
 }
 
 function hideInfo() {
-  document.getElementById('divisionInfo').style.display =
-    'none';
+  document.getElementById('divisionInfo').style.display = 'none';
 }
 
 function add(value) {
-
   if (justCalculated && /[0-9.]/.test(value)) {
     expression = '';
   }
@@ -264,9 +269,7 @@ function deleteLast() {
 }
 
 function calculate() {
-
   try {
-
     if (!expression ||
         !/^[0-9+\-*/.() ]+$/.test(expression)) {
       return;
@@ -274,19 +277,16 @@ function calculate() {
 
     let original = expression;
 
-    // ស្វែងរកប្រមាណវិធីចែកទាំងអស់
     let divisions = [...original.matchAll(
       /(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)/g
     )];
 
-    // ពិនិត្យការចែកនឹងសូន្យ
     for (let item of divisions) {
       if (Number(item[2]) === 0) {
         throw new Error('Cannot divide by zero');
       }
     }
 
-    // គណនាលទ្ធផលសរុប
     let result = Function(
       '"use strict"; return (' + original + ')'
     )();
@@ -295,20 +295,15 @@ function calculate() {
       throw new Error('Invalid calculation');
     }
 
-    // បង្ហាញព័ត៌មានប្រមាណវិធីចែក
     if (divisions.length > 0) {
-
-      // យកប្រមាណវិធីចែកចុងក្រោយ
       let last = divisions[divisions.length - 1];
 
       let a = Number(last[1]);
       let b = Number(last[2]);
 
-      // គណនាផលចែក និងសំណល់
       let q = Math.trunc(a / b);
       let r = cleanNumber(a - q * b);
 
-      // បើមានលេខទសភាគ បង្ហាញផលចែកពិត
       if (!Number.isInteger(a) || !Number.isInteger(b)) {
         q = cleanNumber(a / b);
         r = 0;
@@ -320,25 +315,14 @@ function calculate() {
         khmerNumber(q) + ' សំណល់ ' +
         khmerNumber(r);
 
-      document.getElementById('dividend').textContent =
-        khmerNumber(a);
+      document.getElementById('dividend').textContent = khmerNumber(a);
+      document.getElementById('divisor').textContent = khmerNumber(b);
+      document.getElementById('quotient').textContent = khmerNumber(q);
+      document.getElementById('remainder').textContent = khmerNumber(r);
 
-      document.getElementById('divisor').textContent =
-        khmerNumber(b);
-
-      document.getElementById('quotient').textContent =
-        khmerNumber(q);
-
-      document.getElementById('remainder').textContent =
-        khmerNumber(r);
-
-      document.getElementById('divisionInfo').style.display =
-        'block';
-
+      document.getElementById('divisionInfo').style.display = 'block';
     } else {
-
       hideInfo();
-
     }
 
     expression = String(cleanNumber(result));
@@ -346,19 +330,14 @@ function calculate() {
     show();
 
   } catch (error) {
-
-    document.getElementById('display').textContent =
-      'កំហុស';
-
+    document.getElementById('display').textContent = 'កំហុស';
     expression = '';
     justCalculated = false;
     hideInfo();
-
   }
 }
 
 show();
-
 </script>
 
 </body>
